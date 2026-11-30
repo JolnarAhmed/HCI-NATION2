@@ -1,4 +1,5 @@
 import Header from './components/Header';
+import VoiceAssistant from './components/VoiceAssistant';
 import Nav from './components/Nav';
 import Paper from './components/Paper';
 import Capsules from './pages/Capsules';
@@ -17,6 +18,7 @@ export default function App() {
   return (
     <div className="wrap">
       <Header />
+      <VoiceAssistant />
       <Nav />
       <Paper>
         <Page />

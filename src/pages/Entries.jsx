@@ -17,7 +17,31 @@ export default function Entries() {
 
   /* ---- voice / video recording (stub: nothing is stored yet) ---- */
   const recRef = useRef(null);
+  const editorRef = useRef(null);
   const [recording, setRecording] = useState(false);
+
+  // VoiceOS Dictation types/pastes into the currently focused standard text field.
+  // This helper gives the editor an explicit, reliable focus target.
+  const focusForVoiceOS = () => {
+    editorRef.current?.focus();
+    ok('Your journal writing area is focused. Start VoiceOS Dictation now. When VoiceOS finishes, choose its Insert/finish action and the text should appear here.');
+  };
+
+  const handleEditorPaste = (event) => {
+    const pasted = event.clipboardData?.getData('text');
+    if (!pasted) return;
+    // Explicitly handle clipboard insertion so dictated text is reflected in React state.
+    event.preventDefault();
+    const field = editorRef.current;
+    const start = field?.selectionStart ?? draft.x.length;
+    const end = field?.selectionEnd ?? start;
+    const next = draft.x.slice(0, start) + pasted + draft.x.slice(end);
+    setDraft((current) => ({ ...current, x: next }));
+    requestAnimationFrame(() => {
+      field?.focus();
+      field?.setSelectionRange(start + pasted.length, start + pasted.length);
+    });
+  };
 
   const stopSilently = useCallback(() => {
     const r = recRef.current;
@@ -150,10 +174,18 @@ export default function Entries() {
               </div>
             )}
 
+            <div className="voiceos-dictation-help">
+              <span><strong>VoiceOS dictation:</strong> click the writing area (or use the button below), then start VoiceOS Dictation. Finish with VoiceOS's Insert action.</span>
+              <button type="button" className="b" onClick={focusForVoiceOS}>Focus for VoiceOS dictation</button>
+            </div>
             <textarea
+              ref={editorRef}
+              id="journal-entry-editor"
+              aria-label="Journal entry text — focus here before using VoiceOS Dictation"
               placeholder="Dear diary,"
               value={draft.x}
               onChange={(e) => setDraft((d) => ({ ...d, x: e.target.value }))}
+              onPaste={handleEditorPaste}
             />
             <span className="tagc"># little joys</span>
 

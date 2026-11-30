@@ -1,0 +1,198 @@
+{
+  "schemaVersion": 1,
+  "id": "com.deardiary.personal-journal",
+  "version": "1.0.0",
+  "name": "Dear Diary",
+  "summary": "Create, find, and organize private journal memories and time capsules by voice.",
+  "publisher": {
+    "id": "deardiary-team",
+    "name": "Dear Diary"
+  },
+  "runtime": {
+    "kind": "local-mcp",
+    "command": "bun",
+    "args": [
+      "server.ts"
+    ]
+  },
+  "auth": {
+    "kind": "apiKey",
+    "fields": [
+      {
+        "key": "DEAR_DIARY_API_URL",
+        "label": "Dear Diary API URL",
+        "secret": false,
+        "required": true,
+        "description": "The HTTPS API base URL provided by your Dear Diary deployment."
+      },
+      {
+        "key": "DEAR_DIARY_ACCESS_TOKEN",
+        "label": "Personal access token",
+        "secret": true,
+        "required": true,
+        "description": "Generate a personal integration token in your signed-in Dear Diary account. Do not use a shared team secret."
+      }
+    ]
+  },
+  "permissions": [
+    {
+      "kind": "network",
+      "domains": [
+        "YOUR_DEPLOYED_API_HOST"
+      ]
+    }
+  ],
+  "tools": [
+    {
+      "name": "search_journal_entries",
+      "title": "Search journal entries",
+      "description": "Search the signed-in user's private journal entries by words or topic. Use when the user asks to find, recall, or search their diary memories.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Words or topic to search for."
+          }
+        },
+        "required": [
+          "query"
+        ]
+      }
+    },
+    {
+      "name": "create_journal_entry",
+      "title": "Create journal entry",
+      "description": "Create a new private journal entry for the signed-in user. Use when the user asks to write, save, or record a new diary entry.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "Entry title."
+          },
+          "body": {
+            "type": "string",
+            "description": "Journal entry content."
+          }
+        },
+        "required": [
+          "title",
+          "body"
+        ]
+      },
+      "confirmation": {
+        "schemaVersion": 1,
+        "root": {
+          "type": "card",
+          "title": "Save journal entry",
+          "children": [
+            {
+              "type": "textField",
+              "bind": "{{title}}",
+              "label": "Title"
+            },
+            {
+              "type": "textField",
+              "bind": "{{body}}",
+              "label": "Entry",
+              "multiline": true
+            }
+          ],
+          "footer": [
+            {
+              "type": "actions",
+              "items": [
+                {
+                  "label": "Cancel",
+                  "role": "cancel"
+                },
+                {
+                  "label": "Save entry",
+                  "role": "confirm",
+                  "color": "accent"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "create_time_capsule",
+      "title": "Create time capsule",
+      "description": "Seal a private time capsule for a future date. Use when the user asks to send a letter or memory to their future self. The backend must reject opening before the unlock date.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "Capsule title."
+          },
+          "body": {
+            "type": "string",
+            "description": "Message for the future."
+          },
+          "unlockAt": {
+            "type": "string",
+            "description": "Future unlock date in ISO 8601 format."
+          }
+        },
+        "required": [
+          "title",
+          "body",
+          "unlockAt"
+        ]
+      },
+      "confirmation": {
+        "schemaVersion": 1,
+        "root": {
+          "type": "card",
+          "title": "Seal time capsule",
+          "children": [
+            {
+              "type": "textField",
+              "bind": "{{title}}",
+              "label": "Title"
+            },
+            {
+              "type": "textField",
+              "bind": "{{body}}",
+              "label": "Message"
+            },
+            {
+              "type": "textField",
+              "bind": "{{unlockAt}}",
+              "label": "Unlock date (ISO 8601)"
+            }
+          ],
+          "footer": [
+            {
+              "type": "actions",
+              "items": [
+                {
+                  "label": "Cancel",
+                  "role": "cancel"
+                },
+                {
+                  "label": "Seal capsule",
+                  "role": "confirm",
+                  "color": "accent"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "get_journal_summary",
+      "title": "Journal overview",
+      "description": "Get counts and recent journal activity for the signed-in user. Use when the user asks for a diary overview or how many memories they have saved.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    }
+  ]
+}

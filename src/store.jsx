@@ -68,6 +68,22 @@ export function DiaryProvider({ children }) {
     setDraft({ t: x.t, x: x.x || x.p || '' });
   };
 
+  const searchEntries = (term) => {
+    setQuery(term);
+    setFilter('All');
+    go(1);
+  };
+
+  const sortEntriesNewest = () => {
+    const next = [...entries].sort((a, b) => {
+      const da = new Date(a.createdAt || a.d || 0).getTime();
+      const db = new Date(b.createdAt || b.d || 0).getTime();
+      return db - da;
+    });
+    setEntries(next);
+    save('e', next);
+  };
+
   const saveEntry = () => {
     const next = entries.map((x, i) =>
       i === sel
@@ -78,6 +94,7 @@ export function DiaryProvider({ children }) {
             p: draft.x.slice(0, 40),
             k: x.k === 'Draft' ? 'Text' : x.k,
             d: x.d === 'Just now' ? 'Today' : x.d,
+            createdAt: x.createdAt || new Date().toISOString(),
           }
         : x,
     );
@@ -148,7 +165,7 @@ export function DiaryProvider({ children }) {
     shuffle, bumpShuffle: () => setShuffle((s) => s + 1),
     entries, sel, selectEntry, draft, setDraft,
     filter, setFilter, query, setQuery, mode, setMode,
-    newEntry, saveEntry, convertToCapsule,
+    newEntry, saveEntry, convertToCapsule, searchEntries, sortEntriesNewest,
     gallery, gsel, setGsel, gfilter, setGfilter, fav, cycleFav, pickFiles,
     caps, sealCapsule, openCapsule,
     mantra, setMantra,
